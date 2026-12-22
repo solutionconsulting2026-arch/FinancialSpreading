@@ -13,7 +13,7 @@ import { Ratios } from './tabs/Ratios';
 import { Decision } from './tabs/Decision';
 import { Insights } from './tabs/Insights';
 import { Projection } from './tabs/Projection';
-import { AskModal, NotesModal } from './Modals';
+import { SidePanel } from './SidePanel';
 
 const TABS = ['Overview', 'Financial Data', 'Cash Flow', 'Ratios', 'Credit Decision', 'Insights & Watch-Outs', 'Projection & Simulation'] as const;
 type Tab = (typeof TABS)[number];
@@ -25,7 +25,7 @@ export default function App() {
     const h = decodeURIComponent(location.hash.slice(1));
     return (TABS as readonly string[]).includes(h) ? (h as Tab) : 'Overview';
   });
-  const [modal, setModal] = useState<'ask' | 'note' | null>(null);
+  const [panel, setPanel] = useState<'ask' | 'note' | null>(null);
   useEffect(() => {
     history.replaceState(null, '', `#${encodeURIComponent(tab)}`);
   }, [tab]);
@@ -46,7 +46,7 @@ export default function App() {
 
   return (
     <ScaleCtx.Provider value={scale}>
-      <div className="wrap">
+      <div className={`wrap ${panel ? 'with-side' : ''}`}>
         <div className="topbar">
           <div>
             <h1>{company.name}</h1>
@@ -75,10 +75,10 @@ export default function App() {
                 ))}
               </select>
             </label>
-            <button className="btn" onClick={() => setModal('ask')}>
+            <button className={`btn ${panel === 'ask' ? 'btn-on' : ''}`} onClick={() => setPanel(panel === 'ask' ? null : 'ask')}>
               Ask <span className="beta">beta</span>
             </button>
-            <button className="btn" onClick={() => setModal('note')}>
+            <button className={`btn ${panel === 'note' ? 'btn-on' : ''}`} onClick={() => setPanel(panel === 'note' ? null : 'note')}>
               Add Note
             </button>
             <button className="btn btn-primary" onClick={() => exportExcel(company, years, a, checks)}>
@@ -198,8 +198,7 @@ export default function App() {
           Figures spread from audited financial statements ({company.standards}). Scores, triggers and commentary are computed deterministically in the browser; this is a demo stub, not a credit decision.
         </footer>
       </div>
-      {modal === 'ask' && <AskModal {...props} onClose={() => setModal(null)} />}
-      {modal === 'note' && <NotesModal jobId={company.jobId} onClose={() => setModal(null)} />}
+      {panel && <SidePanel {...props} view={panel} setView={setPanel} onClose={() => setPanel(null)} />}
     </ScaleCtx.Provider>
   );
 }
